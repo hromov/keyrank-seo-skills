@@ -1,6 +1,6 @@
 # SEO rank-tracking skills for Claude Code
 
-Three Claude Code skills that turn stored Google rank-tracking history into answers: what moved this week, which keywords flip between your own pages, and where you rank in the top 10 but Google's AI Overview cites someone else. They read data from the KeyRank MCP server.
+Three Claude Code skills that turn stored Google rank-tracking history into answers: what moved this week, which keywords flip between your own pages, and where you rank in the top 10 but Google's AI Overview cites someone else. They read data from the KeyRank MCP server, or from the KeyRank REST API with `curl` when the server is not connected.
 
 ## The skills
 
@@ -15,9 +15,9 @@ You can ask in plain language ("what moved this week on example.com?", "are any 
 ## Requirements
 
 - Claude Code.
-- A KeyRank account with at least one project, and an API key from Settings → Developer access. The Free plan works (weekly checks, top 30); paid plans add daily checks, top 100 depth, and the names of competitors cited in AI Overviews.
+- A KeyRank account with at least one project, and an API key from Settings → Developer access. The Free plan works (weekly checks, top 30); paid plans add daily checks, more keywords and the names of competitors cited in AI Overviews.
 
-## 1. Connect the MCP server
+## 1. Connect the MCP server, or set a key for the REST API
 
 ```bash
 claude mcp add --transport http keyrank https://api.key-rank.com/mcp --header "Authorization: Bearer YOUR_KEY"
@@ -25,7 +25,16 @@ claude mcp add --transport http keyrank https://api.key-rank.com/mcp --header "A
 
 The server speaks streamable HTTP and is read-only: the key cannot add keywords, change projects or touch billing. Full reference: https://www.key-rank.com/docs/mcp
 
-Check it with `/mcp` in a Claude Code session; you should see `keyrank` with nine tools (`list_projects`, `get_rankings`, `get_movers`, `get_summary`, `get_page`, `get_serp`, `get_competitors`, `get_ai_overview`, `get_notes`).
+Check it with `/mcp` in a Claude Code session; you should see `keyrank` with ten tools (`list_projects`, `get_rankings`, `get_movers`, `get_summary`, `get_page`, `get_serp`, `get_competitors`, `get_ai_overview`, `get_content_gaps`, `get_notes`).
+
+Without MCP, put the same key in the environment and the skills call the REST API with `curl` instead:
+
+```bash
+export KEYRANK_API_KEY=YOUR_KEY
+curl -sS https://api.key-rank.com/v1/projects -H "Authorization: Bearer $KEYRANK_API_KEY"
+```
+
+Both ways share the same credits and limits. REST reference: https://www.key-rank.com/docs/api
 
 ## 2. Install the skills
 
@@ -71,7 +80,7 @@ Every tool call spends weekly credits (`list_projects` costs 1), and every resul
 
 - It does not search Google live. Everything comes from stored checks: daily on paid plans, weekly on Free. A keyword added today has no history yet.
 - It only sees keywords you track in KeyRank. It is not keyword research and it has no Search Console clicks or impressions.
-- A null position means not found within the stored depth (top 30 on Free, top 100 on paid). The skills say so; they cannot tell you whether you are at 31 or 300.
+- A null position means not found within the stored depth (top 30 on every plan since 2026-12-16, when Google started asking signed-out searchers to sign in from page 4). The skills say so; they cannot tell you whether you are at 31 or 300.
 - Days that are partial or still in progress are left out. If the last check is incomplete, the report ends on the last complete day.
 - Some ranking URLs are rebuilt from Google's breadcrumb (`url_approx`) and the path may be wrong; cannibalization calls on those URLs are marked unconfirmed.
 - On the Free plan, AI Overview results show only your own citations; other cited domains are hidden and counted.

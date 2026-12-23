@@ -1,8 +1,8 @@
 ---
 name: rank-cannibalization
-description: Find keyword cannibalization in stored daily rank history via the KeyRank MCP server - keywords where Google keeps switching the ranking URL between two or more of the site's own pages - and show what each page's position was while it held the keyword. Use when the user asks about keyword cannibalisation or cannibalization, competing pages, "which page ranks for X", the ranking URL flipping, or why a keyword's position is unstable.
+description: Find keyword cannibalization in stored daily rank history via the KeyRank MCP server or REST API - keywords where Google keeps switching the ranking URL between two or more of the site's own pages - and show what each page's position was while it held the keyword. Use when the user asks about keyword cannibalisation or cannibalization, competing pages, "which page ranks for X", the ranking URL flipping, or why a keyword's position is unstable.
 license: MIT
-compatibility: Needs the MCP server at https://api.key-rank.com/mcp connected with a read-only key.
+compatibility: Needs the MCP server at https://api.key-rank.com/mcp connected, or a shell with curl and a KeyRank API key in KEYRANK_API_KEY.
 ---
 
 # Rank cannibalization finder
@@ -10,6 +10,24 @@ compatibility: Needs the MCP server at https://api.key-rank.com/mcp connected wi
 Find tracked keywords where the ranking URL switches between the user's own pages, and judge whether the switching costs positions. Data comes from the connected rank-tracker MCP server: stored checks (daily on paid plans, weekly on Free), never a live Google search.
 
 This works from observed ranking URLs over time, not from Search Console impressions or from comparing page titles. It only covers keywords the user tracks.
+
+## Without the MCP server
+
+If the tools below are not connected but `KEYRANK_API_KEY` is set, call the REST API with `curl`. Same key, same data, same credits; each tool is one `GET` route and its arguments are query parameters.
+
+| Tool | Route on `https://api.key-rank.com` |
+|---|---|
+| `list_projects` | `/v1/projects` |
+| `get_movers` | `/v1/projects/{project_id}/movers` |
+| `get_page` | `/v1/projects/{project_id}/pages` |
+| `get_rankings` | `/v1/projects/{project_id}/rankings` |
+| `get_serp` | `/v1/projects/{project_id}/serp` |
+
+```bash
+curl -sS -G "https://api.key-rank.com/v1/projects/$PROJECT_ID/movers" -H "Authorization: Bearer $KEYRANK_API_KEY" --data-urlencode "kinds=url_switching" --data-urlencode "window_days=14"
+```
+
+Repeat a parameter to send a list. An error is `{"error": {"code", "message"}}`: on `rate_limited` or `busy` wait `retry_after_seconds`, on `credits_used_up` stop and give `refills_full_at`. Never print the key.
 
 ## Tool order
 
@@ -33,7 +51,7 @@ This works from observed ranking URLs over time, not from Search Console impress
 
 - Use complete days only (`days[]` status `complete`). Mention partial days you skipped.
 - URLs marked `url_approx` were rebuilt from Google's breadcrumb; the path may not exist. `get_movers` already ignores them. Do not call a keyword cannibalized on approximate URLs alone; say "unconfirmed, check in Search Console".
-- A null position on a day means not found within the stored depth (top 30 on Free, top 100 on paid). Do not attribute it to either URL.
+- A null position on a day means not found within the stored depth (top 30 on every plan since 2026-12-16, when Google started asking signed-out searchers to sign in from page 4). Do not attribute it to either URL.
 - If most keywords switch on the same one or two dates, or one side of each switch is the bare domain or a path that is not a page of the site, suspect a site migration, a redirect change or a change in how URLs were stored, not cannibalization. Say so, and judge only the keywords whose URLs are both real pages on both sides of that date.
 - Two own URLs in the same results on the same day (`get_serp`) is a double listing, which is often fine. Cannibalization is a problem when switching coincides with a worse or unstable position.
 - Compare positions per URL with medians over the days each URL held the keyword. With fewer than 3 days per URL, say the evidence is thin.
