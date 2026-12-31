@@ -88,3 +88,5 @@ Suggested owner: <url A>. Options: <one or two lines>.
 ```
 
 Sort harmful first, then by volume. If no keyword switched, say so in one line and mention the window and plan depth that were checked.
+
+When `add_note` is available and the user has made one of these fixes, it can be saved as a note with the day it went live, so a later report can show it next to the move.

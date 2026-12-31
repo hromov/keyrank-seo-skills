@@ -76,3 +76,5 @@ Repeat a parameter to send a list. An error is `{"error": {"code", "message"}}`:
 ```
 
 Sort gaps by volume. If there are no gaps, say so and give the cited rate from `summary` (`cited_overview_rate`) so the user sees where they stand.
+
+When `add_note` is available and the user has made one of these fixes, it can be saved as a note with the day it went live, so a later report can show it next to the move.

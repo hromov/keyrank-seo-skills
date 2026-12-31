@@ -34,7 +34,7 @@ Call the tools in this order and stop as soon as you have what the report needs.
 1. `list_projects` (cost 1). Pick the project the user named (by name or domain). If several match or none was named, list them and ask. Note `tier`, `frequency`, `depth`, `latest_check_date` and `latest_day_status` for the caveats section.
 2. `get_summary` with `project_id` only. It compares the latest complete day with the nearest complete day at least 7 days earlier (on Free, the previous weekly scan). Keep `current`, `previous`, `delta` and the `basis` line.
 3. `get_movers` with `project_id`, `window_days: 7`, and `limit: 50`. Leave `kinds` empty to get every kind: `gained`, `lost`, `entered`, `dropped_out`, `crossed_top3`, `crossed_top10`, `url_switching`. If the user cares about one section of the site, pass `url_contains` (for example `/blog/`) or `keyword_contains`.
-4. Optional: `get_notes` with `project_id` and `from` set to the first date of the previous window (cost 1). Use a note only when its date and keyword line up with a move; say "possibly related", not "caused by".
+4. When `get_movers` returned a move: `get_notes` with `project_id` and `from` set to the first date of the previous window (cost 1). A note with a keyword belongs to a move of that keyword around its date. A note without a keyword is about a page or the whole site: match it by its date, and by the page when its text names one. Say "possibly related", not "caused by".
 
 Do not call `get_rankings` in `series` view for this report. Only call `get_rankings` (snapshot view, with `keyword_contains` or `keywords`) if the user asks for the current position of keywords that did not move.
 
